@@ -18,6 +18,17 @@ pub static SESSIONS_SERVICE: ServiceSpec = ServiceSpec {
     signals: &[SignalSpec { name: "Changed", halves: &[] }, SignalSpec { name: "RoutedChanged", halves: &[] }],
 };
 
+/// Static contract descriptor for the `Projects` service.
+pub static PROJECTS_SERVICE: ServiceSpec = ServiceSpec {
+    name: "Projects",
+    halves: &[Half::Window],
+    fields: &[],
+    methods: &[
+        MethodSpec { name: "SetOwner", yields: false, halves: &[], params: &[ParamSpec { name: "directory", ty: "string", optional: false }, ParamSpec { name: "spec", ty: "ProjectOwnerSpec", optional: true }, ParamSpec { name: "server", ty: "string", optional: true }], ret: "()" },
+    ],
+    signals: &[],
+};
+
 /// Static contract descriptor for the `Models` service.
 pub static MODELS_SERVICE: ServiceSpec = ServiceSpec {
     name: "Models",
@@ -765,6 +776,7 @@ impl ServiceName {
     pub fn spec(self) -> &'static ServiceSpec {
         match self {
             Self::Sessions => &SESSIONS_SERVICE,
+            Self::Projects => &PROJECTS_SERVICE,
             Self::Models => &MODELS_SERVICE,
             Self::Server => &SERVER_SERVICE,
             Self::Servers => &SERVERS_SERVICE,
@@ -825,6 +837,7 @@ impl ServiceName {
     pub fn signals_for(self, half: Half) -> &'static [&'static str] {
         match self {
             Self::Sessions => &["Changed", "RoutedChanged"],
+            Self::Projects => &[],
             Self::Models => &["Changed"],
             Self::Server => &["Connected"],
             Self::Servers => &["Changed"],
@@ -927,6 +940,7 @@ impl ServiceName {
     pub fn fields(self) -> &'static [&'static str] {
         match self {
             Self::Sessions => &[],
+            Self::Projects => &[],
             Self::Models => &[],
             Self::Server => &[],
             Self::Servers => &[],

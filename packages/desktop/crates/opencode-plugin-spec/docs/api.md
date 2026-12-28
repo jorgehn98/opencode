@@ -1,4 +1,4 @@
-# OpenCode plugin API reference (contract 1.23)
+# OpenCode plugin API reference (contract 1.24)
 
 > Generated from crates/opencode-plugin-spec/contract.json by `cargo run -p opencode-plugin-spec -- --write`. Do not edit. For a walkthrough, read [Writing a plugin](writing-a-plugin.md).
 
@@ -6,7 +6,7 @@ Contents: [Versioning](#versioning) · [Modules and globals](#modules-and-global
 
 ## Versioning
 
-Contract versions are `MAJOR.MINOR`. This is contract `1.23`.
+Contract versions are `MAJOR.MINOR`. This is contract `1.24`.
 
 - A plugin names the contract it targets in plugin.toml: `contract = "1.0"`.
 - Minor versions (1.1, 1.2, …) only add: new optional properties on `ui.*` nodes and specs, new semantic tokens (each with a 1.0 fallback token), new services, methods, signals, contribution kinds and enum values. A plugin that targets 1.0 runs unchanged on every 1.x host.
@@ -70,7 +70,7 @@ What a plugin half's setup function receives.
 | `CreateEditor` | `(initial?: string) => Editor` | A host-owned text field's content. The n-th editor a setup creates is the same field after a hot reload. |
 | `BindHotState` | `(save: () => any, load: (state: any) => void) => void` | Carries plain data across a hot reload: the host calls `save` on the old code and `load` on the new. |
 | `services` | `WindowServices` | Lazy host services map for destructuring (`const { Server, I18n } = ctx.services`). |
-| `GetService` | `(name) => <Name>Service` | One of: [`Sessions`](#sessions), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Popover`](#popover), [`Dialog`](#dialog), [`Tabs`](#tabs), [`Menu`](#menu), [`Layout`](#layout), [`Links`](#links), [`Commands`](#commands), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Diff`](#diff), [`Terminal`](#terminal), [`Browser`](#browser), [`Composer`](#composer), [`Office`](#office), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Images`](#images), [`Video`](#video), [`Audio`](#audio), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Embeds`](#embeds), [`Windows`](#windows), [`Timeline`](#timeline), [`Comments`](#comments), [`Shaders`](#shaders), [`Secrets`](#secrets). |
+| `GetService` | `(name) => <Name>Service` | One of: [`Sessions`](#sessions), [`Projects`](#projects), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Popover`](#popover), [`Dialog`](#dialog), [`Tabs`](#tabs), [`Menu`](#menu), [`Layout`](#layout), [`Links`](#links), [`Commands`](#commands), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Diff`](#diff), [`Terminal`](#terminal), [`Browser`](#browser), [`Composer`](#composer), [`Office`](#office), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Images`](#images), [`Video`](#video), [`Audio`](#audio), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Embeds`](#embeds), [`Windows`](#windows), [`Timeline`](#timeline), [`Comments`](#comments), [`Shaders`](#shaders), [`Secrets`](#secrets). |
 | `AddCommand` | `(spec: CommandSpec) => Contribution` | Adds a command to the palette, its keybind and its slash command. |
 | `AddPanel` | `(spec: PanelSpec) => Contribution` | Adds a panel: tabs in the session's side region. |
 | `AddSetting` | `(spec: SettingSpec) => Contribution` | Adds a row to Settings › Plugins. |
@@ -154,6 +154,14 @@ The sessions the app holds. Halves: window, app.
 | `.SetOwner` | `(sessionId: string, spec?: SessionOwnerSpec) => void` | Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar and tab lists, `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear. Since 1.22. |
 | `.Changed` | `Signal<[Session]>` | Fires with a session after it changes. |
 | `.RoutedChanged` | `Signal<[Session \| undefined]>` | Fires as this window routes another session, or none. |
+
+### Projects
+
+The projects the app holds. Halves: window. Since 1.24.
+
+| Member | Type | Description |
+|---|---|---|
+| `.SetOwner` | `(directory: string, spec?: ProjectOwnerSpec, server?: string) => void` | Marks the project of a folder on `server` (`ServerInfo.key`, `local` for the app's own server; by default the one the window works with at the time of the call) as owned by this plugin; the folder need not be a project yet. `hideFromList` hides it from Home's project list and the project pickers and switchers, and stops it being chosen as the last used or first project; Settings still lists it. The mark belongs to the window, is not saved, and lasts while the plugin is running. Clear it with `SetOwner(directory, undefined, server)`. A server `Servers.List` does not have takes no mark, and a remote server's plugin can only mark its own. Since 1.24. |
 
 ### Models
 
@@ -4806,6 +4814,14 @@ Ownership annotation set via `Sessions.SetOwner(sessionId, spec)`.
 | `hideFromList` | `boolean \| undefined` | Hide this session from the sidebar session/tab list while owned. Since 1.22. |
 | `icon` | `IconName \| undefined` | Optional custom icon name stored with ownership metadata for future sidebar icon rendering. Since 1.22. |
 | `badge` | `string \| undefined` | Optional short badge label for owned session rows. Since 1.22. |
+
+### ProjectOwnerSpec
+
+Ownership annotation set via `Projects.SetOwner(directory, spec, server)`.
+
+| Field | Type | Description |
+|---|---|---|
+| `hideFromList` | `boolean \| undefined` | Hide the folder's project from the lists where one is picked while owned. Since 1.24. |
 
 ### ComposerSubmittedEvent
 

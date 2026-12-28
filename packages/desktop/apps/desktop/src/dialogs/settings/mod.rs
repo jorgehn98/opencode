@@ -165,14 +165,17 @@ impl SettingsHost for App {
         fn sync_mcp(&mut self, dir: &str);
         fn mcp_servers(&self, dir: &str) -> Option<&[McpServer]>;
         fn run_command(&mut self, id: &str, tx: &mut Tx);
-        fn used_projects(&self) -> Vec<&Project>;
-        fn other_projects(&self) -> Vec<&Project>;
         fn project_at(&self, dir: &str) -> Option<&Project>;
         fn apply_project(&mut self, updated: Project);
         fn touch_project(&mut self, id: &str);
         fn project_has_unread(&self, project: &Project) -> bool;
         fn clear_project_notifications(&mut self, project: &Project, tx: &mut Tx);
     }
+    // Settings manages every project, so it lists the ones a plugin hides too.
+    crate::kernel::forward_self_to!(crate::projects =>
+        fn used_projects(&self) -> Vec<&Project> = all_used_projects;
+        fn other_projects(&self) -> Vec<&Project> = all_other_projects;
+    );
     fn is_copied(&self, key: &str) -> bool { App::copied(self, key) }
     fn mark_copied(&mut self, key: &str, tx: &mut Tx) { App::mark_copied(self, key, tx); }
     crate::kernel::forward_self_to!(crate::servers::registry =>

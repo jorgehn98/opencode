@@ -54,7 +54,7 @@ fn projects_of(s: &App, v: &ServerView) -> Vec<model::Project> {
     if v.key == *crate::servers::runtime::active(s) {
         return s.used_projects().into_iter().cloned().collect();
     }
-    v.projects.clone()
+    v.projects.iter().filter(|p| !crate::plugin_host::services::session::owners::is_project_hidden(s, &v.key, &p.directory)).cloned().collect()
 }
 
 fn same_dir(a: &str, b: &str) -> bool {

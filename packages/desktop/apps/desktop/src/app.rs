@@ -770,7 +770,7 @@ impl App {
             .filter(|h| !opencode_kit::path::is_scratch(h.as_str()))
             .or_else(|| self.home_folder().map(|dir| start_location::Here::Selected(dir.into_owned())))
             .or_else(|| {
-                let last = self.last_used_project().or_else(|| self.projects.first()).filter(|_| home)?;
+                let last = self.last_used_project().or_else(|| self.projects.iter().find(|p| !self.is_project_hidden(p))).filter(|_| home)?;
                 Some(start_location::Here::Page(last.directory.clone()))
             });
         let dir = start_location::resolve_for_new_session(self, here, home);

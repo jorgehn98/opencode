@@ -89,6 +89,10 @@ pub trait ProjectsHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
     fn project(&self, id: &str) -> Option<&Project> {
         self.projects().iter().find(|p| p.id == id)
     }
+    /// Whether a plugin hides `project`, of the active server, from the lists where one is picked.
+    fn project_hidden(&self, _project: &Project) -> bool {
+        false
+    }
     /// Whether `project` has a known worktree or sandbox at normalized `dir`.
     fn has_worktree_at(&self, project: &Project, dir: &str) -> bool {
         let _ = (project, dir);

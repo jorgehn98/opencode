@@ -224,7 +224,7 @@ fn open_dialog(
         let mut all: Vec<&Project> = h.projects().iter().collect();
         all.sort_unstable_by(|a, b| crate::cmp_projects(a, b));
         let recent = all.into_iter()
-            .filter(|p| p.id != "global" && !p.directory.is_empty() && seen.insert(clean_dir(&p.directory)))
+            .filter(|p| p.id != "global" && !p.directory.is_empty() && seen.insert(clean_dir(&p.directory)) && !h.project_hidden(p))
             .take(10).cloned().collect();
         let git = h.projects().iter().filter(|p| project_git(&p.id)).map(|p| canonical(&p.directory)).collect();
         (recent, git)

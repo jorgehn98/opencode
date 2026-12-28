@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod sessions;
+pub mod projects;
 pub mod models;
 pub mod server;
 pub mod servers;

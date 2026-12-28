@@ -21,6 +21,7 @@ use opencode_feature_projects::{
     REMOTE_PICKER_OVERLAY_ID, TabSummary, init_used_projects, is_project_closed, last_used_project,
     other_projects, project_at, project_for_session, touch_project, used_projects,
 };
+pub(crate) use opencode_feature_projects::{all_other_projects, all_used_projects};
 
 use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
 use opencode_kit::client::{Request, Server};
@@ -124,6 +125,10 @@ impl ProjectsHost for App {
         }
         let after = Tracked::version(&self.projects);
         crate::session_cost::record_project_active_only_bump(id, before, after);
+    }
+
+    fn project_hidden(&self, p: &Project) -> bool {
+        self.is_project_hidden(p)
     }
 
     fn has_listed_worktrees(&self, project_id: &str) -> bool {
@@ -384,6 +389,12 @@ impl App {
 
     pub fn is_project_closed(&self, id: &str) -> bool {
         is_project_closed(self, id)
+    }
+
+    /// Whether a plugin hides `p`, of the server the window works with, from the lists where a
+    /// project is picked (`Projects.SetOwner`).
+    pub fn is_project_hidden(&self, p: &Project) -> bool {
+        crate::plugin_host::services::session::owners::is_project_hidden(self, crate::servers::runtime::active(self), &p.directory)
     }
 
     pub fn hide_project(&mut self, id: &str, tx: &mut Tx) {

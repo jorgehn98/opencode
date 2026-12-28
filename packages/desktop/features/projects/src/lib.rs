@@ -342,10 +342,15 @@ pub fn unique_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
         .collect()
 }
 
+/// [`all_used_projects`] without the ones a plugin hides from the lists (`Projects.SetOwner`).
+pub fn used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
+    all_used_projects(host).into_iter().filter(|p| !host.project_hidden(p)).collect()
+}
+
 /// Projects this client has used, in the server's order (most recently active first), one per
 /// directory: using any project of a folder lists that folder's current one
-/// (`projects.used()` in `runtime/server/runtime.tsx`).
-pub fn used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
+/// (`projects.used()` in `runtime/server/runtime.tsx`). Includes plugin-hidden ones.
+pub fn all_used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
     let projects = host.projects();
     let used_dirs: HashSet<String> = host
         .project_state()
@@ -364,12 +369,17 @@ pub fn used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
 /// whatever the server's activity order says since.
 pub fn last_used_project(host: &dyn ProjectsHost) -> Option<&Project> {
     let projects = host.projects();
-    host.project_state().used.iter().find_map(|id| projects.iter().find(|p| &p.id == id))
+    host.project_state().used.iter().filter_map(|id| projects.iter().find(|p| &p.id == id)).find(|p| !host.project_hidden(p))
+}
+
+/// [`all_other_projects`] without the ones a plugin hides from the lists.
+pub fn other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
+    all_other_projects(host).into_iter().filter(|p| !host.project_hidden(p)).collect()
 }
 
 /// Server projects this client hasn't added or has hidden from its used list.
-pub fn other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
-    let used_dirs: HashSet<String> = used_projects(host).into_iter().map(|p| opencode_servers::home::same_directory_key(&p.directory)).collect();
+pub fn all_other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
+    let used_dirs: HashSet<String> = all_used_projects(host).into_iter().map(|p| opencode_servers::home::same_directory_key(&p.directory)).collect();
     let mut seen = HashSet::new();
     host.projects()
         .iter()

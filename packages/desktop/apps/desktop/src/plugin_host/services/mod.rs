@@ -23,6 +23,7 @@ pub mod notifications;
 #[cfg(all(feature = "office", not(target_arch = "wasm32")))]
 pub(crate) mod office;
 mod plugins;
+mod projects;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod power;
 #[cfg(not(target_arch = "wasm32"))]
@@ -156,6 +157,7 @@ pub fn get_service(ctx: &mut HostCtx<'_>, vmx: &Rc<Vmx>, name: &str) -> JsResult
         "Secrets" => secrets::build(ctx, vmx, obj)?,
         "WebSocket" => websocket::build(ctx, vmx, obj)?,
         "Plugins" => plugins::build(ctx, vmx, obj)?,
+        "Projects" => projects::build(ctx, vmx, obj)?,
         #[cfg(not(target_arch = "wasm32"))]
         "Process" => process::build(ctx, vmx, obj)?,
         "Store" | "Contracts" | "Console" => store::build(ctx, vmx, name, obj)?,

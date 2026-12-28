@@ -264,7 +264,8 @@ pub(super) fn collect(
     if let Some(cache) = app.kernel.slots.try_untracked(&REMOTE_SEEDS_CACHE) {
         cache.entries.borrow_mut().retain(|k, _| usable.contains(k));
     }
-    let checkout_home_stamp = include_used_projects.then(|| app.checkout.home_data_stamp());
+    let checkout_home_stamp = include_used_projects
+        .then(|| app.checkout.home_data_stamp().wrapping_add(crate::plugin_host::services::session::owners::project_version(app)));
     // Quick Open renders `Action::Project` avatars from `r.projects`, and Archived immediately
     // sends an empty-query remote fetch whose replies resolve project metadata from `r.projects`.
     let need_all_projects = include_used_projects || archived;

@@ -4,9 +4,9 @@
 use crate::{Half, string_enum};
 
 /// The contract version this crate describes.
-pub const CONTRACT: &str = "1.23";
+pub const CONTRACT: &str = "1.24";
 pub const CONTRACT_MAJOR: u16 = 1;
-pub const CONTRACT_MINOR: u16 = 23;
+pub const CONTRACT_MINOR: u16 = 24;
 
 string_enum! {
     /// A contribution kind, by its contract name.
@@ -139,6 +139,8 @@ string_enum! {
     pub enum ServiceName {
         /// The sessions the app holds.
         Sessions = "Sessions",
+        /// The projects the app holds.
+        Projects = "Projects",
         /// The server's model catalog.
         Models = "Models",
         /// The OpenCode server this window works with: the server of the session or draft it shows, so a panel in a tab from another server talks to that server. A path that starts with `local:` goes to the app's own server. In the app half, the app's own server.
@@ -233,6 +235,7 @@ impl ServiceName {
     pub fn halves(self) -> &'static [Half] {
         match self {
             Self::Sessions => &[Half::Window, Half::App],
+            Self::Projects => &[Half::Window],
             Self::Models => &[Half::Window, Half::App],
             Self::Server => &[Half::Window, Half::App],
             Self::Servers => &[Half::Window, Half::App],
@@ -283,6 +286,7 @@ impl ServiceName {
     pub fn members(self) -> &'static [&'static str] {
         match self {
             Self::Sessions => &["Get", "List", "Routed", "Open", "SetOwner", "Changed", "RoutedChanged"],
+            Self::Projects => &["SetOwner"],
             Self::Models => &["Get", "List", "SetBadges", "SetGoUsage", "Changed"],
             Self::Server => &["RequestAsync", "Resource", "Invalidate", "OnEvent", "EncodeUri", "Version", "IsLocal", "IsLive", "CanWrite", "PairAsync", "RpcAsync", "Connected"],
             Self::Servers => &["List", "Current", "Health", "Connect", "Endpoint", "Changed"],

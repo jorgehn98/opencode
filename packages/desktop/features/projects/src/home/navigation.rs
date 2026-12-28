@@ -11,7 +11,7 @@ use rune::machine::Effects;
 
 use super::{Adding, STORE, ServerView, StoreTarget, ensure_hydrated_host, visible_servers, write_store};
 use crate::host::{ProjectsHost, on_server};
-use crate::{cmp_projects, try_open_project_dir, unique_projects, used_projects};
+use crate::{all_used_projects, cmp_projects, try_open_project_dir, unique_projects};
 
 /// Borrows `(server, directory)` from steady-state selection variants without cloning, falling
 /// back to [`machine::State::selection`] only while [`machine::State::Hydrating`].
@@ -50,7 +50,7 @@ pub fn selected(host: &dyn ProjectsHost) -> Option<&Project> {
         if sel_server.is_none_or(|s| *s != host.active_server()) {
             return None;
         }
-        selected_in_dir(host, raw_dir)
+        selected_in_dir(host, raw_dir).filter(|p| !host.project_hidden(p))
     })
 }
 
@@ -356,7 +356,7 @@ pub(super) fn sync(host: &mut dyn ProjectsHost) {
                     machine::Inventory::Pending
                 }
             };
-            let used = used_projects(hr).into_iter().cloned().collect::<Vec<_>>();
+            let used = all_used_projects(hr).into_iter().cloned().collect::<Vec<_>>();
             let used_snap = used.iter().map(|p| machine_project(p, landed_for, None, inventory(p))).collect::<Vec<_>>();
             let all_snap = unique_projects(hr).into_iter().map(|p| machine_project(p, landed_for, None, inventory(p))).collect::<Vec<_>>();
             (used, used_snap, all_snap, is_loaded)
@@ -517,7 +517,7 @@ pub(crate) fn note_project_opened(
     {
         return;
     }
-    let used = used_projects(hr);
+    let used = all_used_projects(hr);
     let target = [opened_dir, directory.as_str(), resolved_root]
         .into_iter()
         .filter_map(|d| {

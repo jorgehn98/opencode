@@ -261,7 +261,7 @@ fn for_each_item<'a>(s: &'a App, mut visit: impl FnMut(BrowseItem<'a>) -> bool) 
                     if multi && !visit(BrowseItem::Header(server.label.as_str())) {
                         break;
                     }
-                    if !visit_projects(&server.key, &server.projects, &query, &mut visit) {
+                    if !visit_projects(&server.key, server.projects.iter().filter(|p| !crate::plugin_host::services::session::owners::is_project_hidden(s, &server.key, &p.directory)), &query, &mut visit) {
                         break;
                     }
                 }

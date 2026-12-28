@@ -1,6 +1,6 @@
 {
   "$comment": "The OpenCode plugin contract: the single source of truth for TypeScript plugin declarations (plugins/opencode.d.ts), plugin.toml schema, API docs and the host's Rust decoders. Edit this file, then run `cargo run -p opencode-plugin-spec -- --write`. Type strings use the canonical contract DSL; `integer` is a whole number (JS `number`), `buffer` maps to `Uint8Array`, and `*Async` methods return `Promise<T>`.",
-  "contract": "1.23",
+  "contract": "1.24",
   "versioning": {
     "format": "MAJOR.MINOR",
     "rules": [
@@ -2318,6 +2318,9 @@
       { "name": "icon", "type": "IconName?", "since": "1.22", "doc": "Optional custom icon name stored with ownership metadata for future sidebar icon rendering." },
       { "name": "badge", "type": "string?", "since": "1.22", "doc": "Optional short badge label for owned session rows." }
     ] },
+    { "name": "ProjectOwnerSpec", "kind": "record", "rust": true, "doc": "Ownership annotation set via `Projects.SetOwner(directory, spec, server)`.", "fields": [
+      { "name": "hideFromList", "type": "boolean?", "since": "1.24", "doc": "Hide the folder's project from the lists where one is picked while owned." }
+    ] },
     { "name": "ComposerSubmittedEvent", "kind": "record", "rust": true, "doc": "Payload fired by `Composer.Submitted` when a prompt is submitted.", "fields": [
       { "name": "sessionId", "type": "string?", "since": "1.22", "doc": "Target session id, if submitting inside a session." },
       { "name": "directory", "type": "string?", "since": "1.22", "doc": "Workspace directory of the composer." },
@@ -3023,6 +3026,9 @@
       { "name": "SetOwner", "kind": "method", "since": "1.22", "halves": ["window"], "sig": "(sessionId: string, spec: SessionOwnerSpec?) -> ()", "doc": "Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar and tab lists, `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear." },
       { "name": "Changed", "kind": "signal", "payload": "Session", "doc": "Fires with a session after it changes." },
       { "name": "RoutedChanged", "kind": "signal", "payload": "Session?", "doc": "Fires as this window routes another session, or none." }
+    ] },
+    { "name": "Projects", "halves": ["window"], "rust": true, "since": "1.24", "doc": "The projects the app holds.", "members": [
+      { "name": "SetOwner", "kind": "method", "since": "1.24", "sig": "(directory: string, spec: ProjectOwnerSpec?, server: string?) -> ()", "doc": "Marks the project of a folder on `server` (`ServerInfo.key`, `local` for the app's own server; by default the one the window works with at the time of the call) as owned by this plugin; the folder need not be a project yet. `hideFromList` hides it from Home's project list and the project pickers and switchers, and stops it being chosen as the last used or first project; Settings still lists it. The mark belongs to the window, is not saved, and lasts while the plugin is running. Clear it with `SetOwner(directory, undefined, server)`. A server `Servers.List` does not have takes no mark, and a remote server's plugin can only mark its own." }
     ] },
     { "name": "Models", "halves": ["window", "app"], "rust": true, "doc": "The server's model catalog.", "members": [
       { "name": "Get", "kind": "method", "sig": "(providerId: string, modelId: string) -> ModelInfo", "doc": "How the catalog names a model." },

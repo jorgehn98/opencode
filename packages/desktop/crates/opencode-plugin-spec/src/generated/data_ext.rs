@@ -195,6 +195,15 @@ pub struct SessionOwnerSpec {
 }
 impl_record!(SessionOwnerSpec, ["hideFromList", "icon", "badge"], [], []);
 
+/// Ownership annotation set via `Projects.SetOwner(directory, spec, server)`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectOwnerSpec {
+    /// Hide the folder's project from the lists where one is picked while owned.
+    pub hide_from_list: Option<bool>,
+}
+impl_record!(ProjectOwnerSpec, ["hideFromList"], [], []);
+
 /// Payload fired by `Composer.Submitted` when a prompt is submitted.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

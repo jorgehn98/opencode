@@ -258,7 +258,7 @@ impl PickerHost for App {
         true
     }
     fn picker_projects(&self) -> Vec<Item> {
-        self.projects.iter().map(|p| Item::new(p.id.clone(), p.name.clone()))
+        self.projects.iter().filter(|p| !self.is_project_hidden(p)).map(|p| Item::new(p.id.clone(), p.name.clone()))
             .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, opencode_i18n::t!("session.new.project.add"))))
             .collect()
     }
@@ -270,7 +270,7 @@ impl PickerHost for App {
             self.open_project_dialog(tx);
             return;
         }
-        if let Some(p) = self.projects.iter().find(|p| p.id == key).cloned() {
+        if let Some(p) = self.projects.iter().find(|p| p.id == key && !self.is_project_hidden(p)).cloned() {
             self.set_draft_dir(p.directory);
             self.touch_project(&p.id);
         }

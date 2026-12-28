@@ -238,14 +238,16 @@ fn find_server<'a>(host: &'a dyn ProjectSwitcherHost, server: &ServerKey) -> Opt
 /// A drilled project's checkout, New worktree and worktrees, on its server.
 pub fn worktree_rows(host: &dyn ProjectSwitcherHost, server: &ServerKey, pid: &str) -> Vec<SwitcherRow> {
     let Some(l) = find_server(host, server) else { return Vec::new() };
-    let Some(project) = l.project(pid) else { return Vec::new() };
+    let Some(project) = project(host, server, pid) else { return Vec::new() };
     let dirs = l.worktrees.get(&project.id).into_iter().flatten().cloned();
     build_worktree_rows(project, dirs, Some(server.clone()))
 }
 
 /// A project of `server`'s: the dialog's project for the badge and the worktree check.
 pub fn project<'a>(host: &'a dyn ProjectSwitcherHost, server: &ServerKey, id: &str) -> Option<&'a Project> {
-    find_server(host, server).and_then(|l| l.project(id))
+    let l = find_server(host, server)?;
+    // The lists leave out a plugin-hidden project; the window's own server still holds it.
+    l.project(id).or_else(|| (*server == host.active_server()).then(|| host.project(id)).flatten())
 }
 
 /// `ServerTag`: a subtle badge with the server's icon and name, for any server but the app's own
