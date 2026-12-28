@@ -10000,7 +10000,7 @@ interface RouteInfo {
 /** Ownership annotation set via `Sessions.SetOwner(sessionId, spec)`. */
 interface SessionOwnerSpec {
     /**
-     * Hide this session from the sidebar session/tab list while owned.
+     * Hide this session from the sidebar session/tab list and Home's session list while owned. Search still finds it.
      * @since 1.22
      */
     hideFromList?: boolean;
@@ -12277,7 +12277,7 @@ interface SessionsService {
     /** The sessions of open tabs. */
     Open(): Session[];
     /**
-     * Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar and tab lists, `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear.
+     * Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar, tab and Home lists (search still finds it), `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear.
      * @since 1.22
      */
     SetOwner(sessionId: string, spec?: SessionOwnerSpec): void;

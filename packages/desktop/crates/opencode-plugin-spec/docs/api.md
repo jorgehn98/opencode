@@ -151,7 +151,7 @@ The sessions the app holds. Halves: window, app.
 | `.List` | `(options?: SessionListOptions) => Session[]` | Known sessions, optionally filtered by server (`*` for all connected servers) and directory. Since 1.14. |
 | `.Routed` | `() => Session \| null` | The session this window shows. Always `null \| undefined` in the app half. |
 | `.Open` | `() => Session[]` | The sessions of open tabs. |
-| `.SetOwner` | `(sessionId: string, spec?: SessionOwnerSpec) => void` | Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar and tab lists, `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear. Since 1.22. |
+| `.SetOwner` | `(sessionId: string, spec?: SessionOwnerSpec) => void` | Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar, tab and Home lists (search still finds it), `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear. Since 1.22. |
 | `.Changed` | `Signal<[Session]>` | Fires with a session after it changes. |
 | `.RoutedChanged` | `Signal<[Session \| undefined]>` | Fires as this window routes another session, or none. |
 
@@ -4803,7 +4803,7 @@ Ownership annotation set via `Sessions.SetOwner(sessionId, spec)`.
 
 | Field | Type | Description |
 |---|---|---|
-| `hideFromList` | `boolean \| undefined` | Hide this session from the sidebar session/tab list while owned. Since 1.22. |
+| `hideFromList` | `boolean \| undefined` | Hide this session from the sidebar session/tab list and Home's session list while owned. Search still finds it. Since 1.22. |
 | `icon` | `IconName \| undefined` | Optional custom icon name stored with ownership metadata for future sidebar icon rendering. Since 1.22. |
 | `badge` | `string \| undefined` | Optional short badge label for owned session rows. Since 1.22. |
 

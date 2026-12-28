@@ -98,7 +98,10 @@ impl App {
         if self.settings.home_search() && !self.search.text.trim().is_empty() {
             return self.home_groups_in(self.home_search_results(selected));
         }
-        self.home_groups_in(self.home_roots(selected).collect())
+        // A plugin's `hideFromList` leaves the list, not the search. Filtered before the cap on
+        // rows, so the sessions after the hidden ones move up.
+        let shown = self.home_roots(selected).filter(|s| !crate::plugin_host::services::session::owners::is_hidden(self, &s.id));
+        self.home_groups_in(shown.collect())
     }
 
     fn home_groups_in<'a>(&'a self, roots: Vec<&'a SessionInfo>) -> Vec<Group<'a>> {

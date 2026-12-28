@@ -2314,7 +2314,7 @@
       { "name": "settingsPage", "type": "string?", "since": "1.22", "doc": "Active settings page id when `kind` is `\"settings\"`." }
     ] },
     { "name": "SessionOwnerSpec", "kind": "record", "rust": true, "doc": "Ownership annotation set via `Sessions.SetOwner(sessionId, spec)`.", "fields": [
-      { "name": "hideFromList", "type": "boolean?", "since": "1.22", "doc": "Hide this session from the sidebar session/tab list while owned." },
+      { "name": "hideFromList", "type": "boolean?", "since": "1.22", "doc": "Hide this session from the sidebar session/tab list and Home's session list while owned. Search still finds it." },
       { "name": "icon", "type": "IconName?", "since": "1.22", "doc": "Optional custom icon name stored with ownership metadata for future sidebar icon rendering." },
       { "name": "badge", "type": "string?", "since": "1.22", "doc": "Optional short badge label for owned session rows." }
     ] },
@@ -3020,7 +3020,7 @@
       { "name": "List", "kind": "method", "sig": "(options: SessionListOptions?) -> { Session }", "since": "1.14", "doc": "Known sessions, optionally filtered by server (`*` for all connected servers) and directory." },
       { "name": "Routed", "kind": "method", "sig": "() -> Session?", "doc": "The session this window shows. Always `null | undefined` in the app half." },
       { "name": "Open", "kind": "method", "sig": "() -> { Session }", "doc": "The sessions of open tabs." },
-      { "name": "SetOwner", "kind": "method", "since": "1.22", "halves": ["window"], "sig": "(sessionId: string, spec: SessionOwnerSpec?) -> ()", "doc": "Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar and tab lists, `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear." },
+      { "name": "SetOwner", "kind": "method", "since": "1.22", "halves": ["window"], "sig": "(sessionId: string, spec: SessionOwnerSpec?) -> ()", "doc": "Marks a session as owned by this plugin. `hideFromList` hides the row from sidebar, tab and Home lists (search still finds it), `badge` appends a label to the row title, and `icon` is stored for future sidebar icon support. Pass `null` to clear." },
       { "name": "Changed", "kind": "signal", "payload": "Session", "doc": "Fires with a session after it changes." },
       { "name": "RoutedChanged", "kind": "signal", "payload": "Session?", "doc": "Fires as this window routes another session, or none." }
     ] },
